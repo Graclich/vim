@@ -1,0 +1,13 @@
+WRN 2026-11-29T02:11:33.183 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/NstPLO/vim.79245.0
+WRN 2026-11-29T02:11:40.955 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/yd46Jc/vim.79678.0
+WRN 2026-11-29T02:12:00.000 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/QqMaqH/vim.80173.0
+WRN 2026-11-29T02:12:43.273 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/AXyoTj/vim.81012.0
+WRN 2026-11-29T02:13:58.372 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/gDuDTH/vim.82878.0
+WRN 2026-11-29T02:13:58.397 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/l9ye89/vim.82879.0
+WRN 2026-11-29T02:14:22.719 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/Pls94X/vim.84399.0
+WRN 2026-11-30T23:08:34.733 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/PDAiDM/vim.10306.0
+WRN 2026-12-01T00:09:04.340 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/WWaXUL/vim.56904.0
+WRN 2026-12-01T00:09:19.708 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/4GLRfj/nvim-lazy.57119.0
+WRN 2026-12-01T00:59:27.395 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/Y3wJTc/nvim-lazy.93526.0
+WRN 2026-12-01T00:59:27.404 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/x6mKmJ/vim.93516.0
+WRN 2026-12-01T00:59:42.984 c/nvim-lazy.4877.0 server_start:197: Failed to start server: operation not permitted: /var/folders/22/x00rqszn5sx9t2jzyt25clsh0000gn/T/nvim.mattiaforlano/zQRspN/nvim-lazy.94909.0

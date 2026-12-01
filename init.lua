@@ -74,8 +74,8 @@ do
     -- Preview substitutions live, as you type!
     vim.o.inccommand = 'nosplit'
 
-    -- Show which line your cursor is on
     vim.o.cursorline = false
+    vim.g.netrw_cursor = 0 -- Netrw segue cursorline e cursorcolumn del profilo.
 
     -- Minimal number of screen lines to keep above and below the cursor.
     vim.o.scrolloff = 999
@@ -85,10 +85,6 @@ do
     -- instead raise a dialog asking if you wish to save the current file(s)
     -- See `:help 'confirm'`
     vim.o.confirm = true
-
-    --La riga di comando scompare completamente quando non digiti nulla.
-    --Appare solo mentre scrivi un comando (:) e sparisce appena premi Invio.
-    vim.opt.cmdheight = 0
 
     -- Cursore a blocco con il giallo di Amber Leaf in tutte le modalità.
     require('config.amber_leaf').setup_cursor()
@@ -111,6 +107,9 @@ do
     -- Clear highlights on search when pressing <Esc> in normal mode
     --  See `:help hlsearch`
     vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+
+    -- Apri netrw con <Spazio> + pv (Project View)
+    vim.keymap.set('n', '<leader>pv', vim.cmd.Ex, { desc = 'Apri Netrw explorer' })
 
     -- Diagnostic Config & Keymaps
     --  See `:help vim.diagnostic.Opts`
@@ -161,11 +160,23 @@ do
     vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
     vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
+    -- At a window edge, pass the navigation key through to the terminal process.
+    for key, direction in pairs { h = 'left', j = 'lower', k = 'upper', l = 'right' } do
+        local shortcut = '<C-' .. key .. '>'
+        vim.keymap.set('t', shortcut, function()
+            if vim.fn.winnr(key) == vim.fn.winnr() then return shortcut end
+            return '<Cmd>wincmd ' .. key .. '<CR>'
+        end, { expr = true, desc = 'Move focus to the ' .. direction .. ' window' })
+    end
+
     -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
     -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
     -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
     -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
     -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+
+    -- Per chiudere il buffer corrente senza uscire da Neovim
+    vim.keymap.set('n', '<leader>bd', '<cmd>bdelete<CR>', { desc = 'Chiudi buffer corrente' })
 
     -- Mi serve per muovere le righe senza copiarle e incollarle, è più veloce
     vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv")
@@ -471,45 +482,21 @@ do
 
             -- Rename the variable under your cursor.
             --  Most Language Servers support renaming across files, etc.
-            map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
+            map('<leader>cr', vim.lsp.buf.rename, '[R]e[n]ame')
 
             -- Execute a code action, usually your cursor needs to be on top of an error
             -- or a suggestion from your LSP for this to activate.
-            map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
+            map('<leader>ca', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
 
             -- WARN: This is not Goto Definition, this is Goto Declaration.
             --  For example, in C this would take you to the header.
-            map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+            map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
-            -- The following two autocommands are used to highlight references of the
-            -- word under your cursor when your cursor rests there for a little while.
-            --    See `:help CursorHold` for information about when this is executed
-            --
-            -- When you move your cursor, the highlights will be cleared (the second autocommand).
             local client = vim.lsp.get_client_by_id(event.data.client_id)
-            if client and client:supports_method('textDocument/documentHighlight', event.buf) then
-                local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
-                vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-                    buffer = event.buf,
-                    group = highlight_augroup,
-                    callback = vim.lsp.buf.document_highlight,
-                })
-
-                vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-                    buffer = event.buf,
-                    group = highlight_augroup,
-                    callback = vim.lsp.buf.clear_references,
-                })
-
-                vim.api.nvim_create_autocmd('LspDetach', {
-                    group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
-                    callback = function(event2)
-                        vim.lsp.buf.clear_references()
-                        vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
-                    end,
-                })
+            if client and client.name == 'ruff' then
+                -- Disabilita hover su ruff per lasciarlo su Pyright
+                client.server_capabilities.hoverProvider = false
             end
-
             -- The following code creates a keymap to toggle inlay hints in your
             -- code, if the language server you are using supports them
             --
@@ -525,9 +512,37 @@ do
     --  See `:help lsp-config` for information about keys and how to configure
     ---@type table<string, vim.lsp.Config>
     local servers = {
-        -- clangd = {},
-        -- gopls = {},
-        -- pyright = {},
+        clangd = {
+            cmd = {
+                '/opt/homebrew/opt/llvm/bin/clangd',
+                '--background-index',
+                '--clang-tidy',
+                '--query-driver=/usr/bin/clang',
+                '--header-insertion=iwyu',
+                '--completion-style=detailed',
+                '--function-arg-placeholders=true',
+            },
+            -- Dice a Neovim 0.12 di usare la cartella del file corrente se non trova un progetto
+            root_dir = function(bufnr, on_dir)
+                local root = vim.fs.root(bufnr, { '.git', 'Makefile', 'CMakeLists.txt', 'compile_commands.json' })
+                on_dir(root or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
+            end,
+        },
+        gopls = {},
+        pyright = {
+            settings = {
+                pyright = {
+                    disableOrganizeImports = true, -- Lo farà Ruff
+                },
+                python = {
+                    analysis = {
+                        ignore = { '*' }, -- Lascia a Ruff la diagnostica generale, Pyright fa solo type-checking
+                    },
+                },
+            },
+        },
+        -- auto fix e Linter per Python
+        ruff = {},
         -- tsc = {},
         --
         -- Some languages (like rust) have entire language plugins that can be useful:
@@ -539,6 +554,7 @@ do
         stylua = {}, -- Used to format Lua code
 
         -- Special Lua Config, as recommended by neovim help docs
+        -- Serve per caricare le funzioni vim. quando modifichi file lua e legge se sei o non sei nella cartella di configurazione neovim
         lua_ls = {
             on_init = function(client)
                 client.server_capabilities.documentFormattingProvider = false -- Disable formatting (formatting is done by stylua)
@@ -618,8 +634,11 @@ do
         format_on_save = function(bufnr)
             -- You can specify filetypes to autoformat on save here:
             local enabled_filetypes = {
-                -- lua = true,
-                -- python = true,
+                lua = true,
+                python = true,
+                c = true,
+                go = true,
+                dart = true,
             }
             if enabled_filetypes[vim.bo[bufnr].filetype] then
                 return { timeout_ms = 500 }
@@ -812,7 +831,7 @@ do
     -- require 'kickstart.plugins.autopairs'
     -- require 'kickstart.plugins.neo-tree'
 
-    -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
+    -- NOTE: You can add your own plugins, configuration, etc. in `lua/plugins/*.lua`.
     --
     -- For independent modules, uncomment the convenience loader:
     -- require 'custom.plugins'
@@ -825,5 +844,16 @@ do
     -- require 'custom.plugins.colorscheme'
     -- require 'custom.plugins.ui'
     -- require 'custom.plugins.git'
-	require('plugins')
+    -- ===================
+    -- PLUGIN PERSONALI
+    -- ===================
+    -- stylua: ignore
+    vim.pack.add {
+			gh 'nwiizo/codex.nvim',
+			gh 'mfussenegger/nvim-lint',
+        	{src = gh 'ThePrimeagen/harpoon', version = 'harpoon2',};
+			gh 'linux-cultist/venv-selector.nvim',
+			gh 'mbbill/undotree',
+	}
+    require 'plugins'
 end
