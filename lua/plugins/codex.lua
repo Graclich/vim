@@ -13,12 +13,12 @@ require('codex').setup {
 -- Neovim 0.12 risponde a OSC 10/11 con bianco e nero in base a 'background'.
 -- Codex usa questa risposta per calcolare lo sfondo del riquadro del prompt.
 for _, autocmd in ipairs(vim.api.nvim_get_autocmds { event = 'TermRequest' }) do
+    local default_response = autocmd.callback
     if
         autocmd.group_name == 'nvim.terminal'
         and autocmd.desc == 'Handles OSC foreground/background color requests'
-        and type(autocmd.callback) == 'function'
+        and type(default_response) == 'function'
     then
-        local default_response = autocmd.callback
         vim.api.nvim_create_autocmd('TermRequest', {
             group = autocmd.group,
             desc = 'Report Neovim colors to the Codex terminal',

@@ -29,6 +29,10 @@ do
     -- This doesn't show the mode, since it's already in the status line
     vim.o.showmode = false
 
+    -- One status line at the bottom, with native separators between splits.
+    vim.o.laststatus = 3
+    vim.o.cmdheight = 0
+
     -- Sync clipboard between OS and Neovim.
     --  Schedule the setting after `UiEnter` because it can increase startup-time.
     --  Remove this option if you want your OS clipboard to remain independent.
@@ -390,6 +394,21 @@ do
     --  and try some other statusline plugin
     -- Set `use_icons` to true if you have a Nerd Font
     local statusline = require 'mini.statusline'
+
+    local function collect_bottom_edges(layout, edges)
+        local kind, nodes = unpack(layout)
+        if kind == 'leaf' then
+            local column = vim.api.nvim_win_get_position(nodes)[2]
+            edges[#edges + 1] = column + vim.api.nvim_win_get_width(nodes)
+        elseif kind == 'row' then
+            for _, child in ipairs(nodes) do
+                collect_bottom_edges(child, edges)
+            end
+        else
+            collect_bottom_edges(nodes[#nodes], edges)
+        end
+    end
+
     statusline.setup {
         use_icons = vim.g.have_nerd_font,
         content = {
@@ -398,13 +417,26 @@ do
                 local git = statusline.section_git { trunc_width = 40 }
                 local filename = statusline.section_filename { trunc_width = 140 }
 
-                return statusline.combine_groups {
+                local content = statusline.combine_groups {
                     { hl = 'MiniStatuslineDevinfo', strings = { mode } },
                     { hl = 'MiniStatuslineDevinfo', strings = { git } },
                     '%<',
                     { hl = 'MiniStatuslineFilename', strings = { filename } },
-                    '%=',
                 }
+
+                if vim.o.laststatus ~= 3 then return content .. '%=' end
+
+                local edges = {}
+                collect_bottom_edges(vim.fn.winlayout(), edges)
+                if #edges == 1 then return content .. '%=' end
+
+                -- Keep the content left of the first divider and align the dividers with the grid.
+                local parts = { ('%%.%d(%s%%)%%='):format(edges[1], content) }
+                for i = 1, #edges - 1 do
+                    local padding = edges[i + 1] - edges[i] - 1
+                    parts[#parts + 1] = '%#WinSeparator#│%#StatusLine#' .. (' '):rep(padding)
+                end
+                return table.concat(parts)
             end,
         },
     }

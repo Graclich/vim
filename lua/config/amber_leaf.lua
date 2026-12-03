@@ -1,6 +1,6 @@
 local M = {}
 
-local background = '#145654'
+local background = '#181818'
 local yellow = '#e2c963'
 
 local cursor = { fg = background, bg = yellow }
@@ -203,13 +203,11 @@ function M.apply()
 
     for role, names in pairs(groups) do
         local foreground = role == 'builtin' and palette.keyword or palette[role]
+        local syntax = { fg = foreground, bold = role == 'keyword', italic = false }
         for _, name in ipairs(names) do
             -- Conserva gli attributi dei gruppi di base, poi applica la nuova sintassi.
             local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
-            highlight.fg = foreground
-            highlight.bold = role == 'keyword'
-            highlight.italic = false
-            vim.api.nvim_set_hl(0, name, highlight)
+            vim.api.nvim_set_hl(0, name, vim.tbl_extend('force', highlight, syntax))
         end
     end
 
@@ -315,8 +313,7 @@ function M.bufferline_highlights(defaults)
     local inactive = { highlight = 'TabLine', attribute = 'bg' }
     local selected = { highlight = 'TabLineSel', attribute = 'bg' }
     for name in pairs(defaults.highlights) do
-        local background = name:match '_selected$' and selected or inactive
-        local highlight = { bg = background, default = false }
+        local highlight = { bg = name:match '_selected$' and selected or inactive, default = false }
         if name:find('separator', 1, true) then highlight.fg = inactive end
         highlights[name] = highlight
     end
